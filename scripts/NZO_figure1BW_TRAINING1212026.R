@@ -1,4 +1,3 @@
-
 #libraries----
 library(dplyr) #to use pipe
 library(ggplot2) #to graph
@@ -24,7 +23,7 @@ library(ggrepel)
 
 # Color palettes ----
 drug_colors <- c(
-  "vehicle" = "gray60",
+  "vehicle" = "gray",
   "RTI_47" = "#E67E22"
 )
 
@@ -46,8 +45,8 @@ format.plot <- theme_pubr() +
 #RTIOXA 47 for 5 weeks 40 mg/kg ----
 ## BODY COMPOSITION----
 
-echoMRI_data <- read_csv("~/Documents/GitHub/data/data/echomri.csv") %>%
-  filter(COHORT %in% c(8, 20, 21))  %>%
+echoMRI_data <- read_csv("~/Documents/GitHub/data/data/echomri.csv")%>%
+filter(COHORT %in% c(8, 20, 21))  %>%
   mutate(
     DRUG = case_when(
       ID %in% c(
@@ -75,7 +74,7 @@ echoMRI_data <- echoMRI_data %>%
     STATUS = case_when(
       n_measurement == 1 ~ "start",
       n_measurement == 2 ~ "end"
-    ) )
+    ) ) 
 
 echoMRI_data %>% 
   group_by(DRUG) %>%
@@ -86,7 +85,7 @@ delta_bodycomp <- echoMRI_data %>%
   select(
     ID, SEX, STRAIN, DRUG, STATUS,
     adiposity_index, Fat, Lean, fat_perc, lean_perc,COHORT
-  ) %>%
+  ) %>% 
   filter(STATUS %in% c("start", "end")) %>%
   pivot_wider(
     names_from = STATUS,
@@ -124,7 +123,7 @@ delta_bodycomp %>%
 ### 1. Fat mass ----
 
 fatdelta_summary <- delta_bodycomp %>%
-  group_by(DRUG,SEX,STRAIN) %>%
+  group_by(DRUG,STRAIN,SEX) %>%
   summarise(
     # Absolute fat change
     mean_fatdelta = mean(delta_fat, na.rm = TRUE),
@@ -399,4 +398,4 @@ leandelta_summary <- delta_bodycomp %>%
 
 
 ### lean mass plot  ----
-#to start practising coding 
+#to start practicing coding 
