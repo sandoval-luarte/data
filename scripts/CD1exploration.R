@@ -298,6 +298,19 @@ BW_data  %>%
   summarise(n_ID = n_distinct(ID)) %>% 
  print(n = Inf)
 
+BW_ID_summary <- BW_data %>% 
+  group_by(ID, BPA_EXPOSURE, DIET_FORMULA) %>%
+  summarise(
+    n_ID = n_distinct(ID),
+    .groups = "drop"
+  )
+# Export to CSV
+write.csv(
+  BW_ID_summary,
+  "BW_ID_summary.csv",
+  row.names = FALSE
+)
+
 BW_summary <- BW_data %>%
   group_by(week_rel,BPA_EXPOSURE,SEX,DIET_FORMULA) %>%
   summarise(
