@@ -1,0 +1,1 @@
+#This script aims to evaluate effect of BPA exposure in CD1 mice offspring in GLP-1 circulant levels in plasma
