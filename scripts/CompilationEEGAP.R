@@ -3552,7 +3552,8 @@ BW_data <- read_csv("../data/BW.csv") %>%
       
       TRUE ~ NA_character_)
   ) %>% 
-  filter(ID %in% c(7860,7862,7864,7867,7868,7869,7870,7871,7873,7875,7876,7879,7880,7881,7882,7883))
+  filter(ID %in% c(7860,7862,7864,7867,7868,7869,7870,7871,7873,7875,7876,7879,7880,7881,7882,7883)) %>% 
+  filter(DIET_FORMULA=="D12450Ki")
 
 BW_data %>% 
   group_by(STRAIN,SEX,DRUG,DIET_FORMULA) %>%
