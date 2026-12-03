@@ -1,3 +1,4 @@
+
 #libraries----
 library(dplyr) #to use pipe
 library(ggplot2) #to graph
@@ -136,18 +137,6 @@ leandelta_summary <- delta_bodycomp %>%
       sqrt(sum(!is.na(delta_lean_perc))),
     n_delta_lean_perc = sum(!is.na(delta_lean_perc)),
     
-    # Standardized absolute lean change
-    mean_delta_lean_standar = mean(delta_lean_standar, na.rm = TRUE),
-    sem_delta_lean_standar = sd(delta_lean_standar, na.rm = TRUE) /
-      sqrt(sum(!is.na(delta_lean_standar))),
-    n_delta_lean_standar = sum(!is.na(delta_lean_standar)),
-    
-    # Standardized lean percentage change
-    mean_delta_lean_perc_standar = mean(delta_lean_perc_standar, na.rm = TRUE),
-    sem_delta_lean_perc_standar = sd(delta_lean_perc_standar, na.rm = TRUE) /
-      sqrt(sum(!is.na(delta_lean_perc_standar))),
-    n_delta_lean_perc_standar = sum(!is.na(delta_lean_perc_standar)),
-    
     .groups = "drop"
   ) %>%
   mutate(
@@ -158,13 +147,13 @@ leandelta_summary <- delta_bodycomp %>%
 ### lean mass plot  ----
 #to start practicing coding 
 
-#### changes in lean mass plot ----
+#### changes in percentage of lean mass plot ----
 
 plot_leandelta <- ggplot(
   leandelta_summary,
   aes(
     x = DRUG,
-    y = mean_deltalean,
+    y = mean_delta_lean_perc,
     fill = DRUG
   )
 ) +
@@ -182,7 +171,7 @@ plot_leandelta <- ggplot(
     data = delta_bodycomp,
     aes(
       x = DRUG,
-      y = delta_lean
+      y = delta_lean_perc
     ),
     position = position_jitterdodge(
       jitter.width = 0.08,
@@ -199,8 +188,8 @@ plot_leandelta <- ggplot(
   # SEM
   geom_errorbar(
     aes(
-      ymin = mean_deltalean - sem_deltalean,
-      ymax = mean_deltalean + sem_deltalean
+      ymin = mean_delta_lean_perc -  sem_delta_lean_perc,
+      ymax = mean_delta_lean_perc +  sem_delta_lean_perc
     ),
     position = position_dodge(width = 0.7),
     width = 0.15
@@ -218,7 +207,7 @@ plot_leandelta <- ggplot(
   
   labs(
     x = NULL,
-    y = "Change in lean mass (end-start)",
+    y = "Change in lean mass % (end-start)",
     fill = NULL
   ) +
   
