@@ -3440,7 +3440,7 @@ BW_data <- read_csv("../data/BW.csv") %>%
     )
   )%>%
   mutate(
-    STATUS = case_when(
+    STATUS = case_when( #restricted C57
       ID == 7861 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
       ID == 7861 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
       ID == 7861 & DATE >= as.Date("2025-03-12") & DATE <= as.Date("2025-04-23") ~ "BW loss", #from restricted day 1 to one day before acclimation in ical sable cages
@@ -3481,18 +3481,82 @@ BW_data <- read_csv("../data/BW.csv") %>%
       ID == 7878 & DATE >= as.Date("2025-03-12") & DATE <= as.Date("2025-04-23") ~ "BW loss", #from restricted day 1 to one day before acclimation in ical sable cages
       ID == 7878 & DATE >= as.Date ("2025-05-07") & DATE <= as.Date("2025-07-16")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
       ID == 7878 & DATE >= as.Date("2025-08-03") & DATE <= as.Date("2025-08-18") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
-      ID == 3708 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
-      ID == 3708 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
-      ID == 3708 & DATE >= as.Date("2025-03-12") & DATE <= as.Date("2025-04-23") ~ "BW loss", #from restricted day 1 to one day before acclimation in ical sable cages
-      ID == 3708 & DATE >= as.Date ("2025-05-07") & DATE <= as.Date("2025-07-16")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      TRUE ~ NA_character_)
+  ) %>% 
+  mutate(
+    STATUS = case_when( #adlib C57 , 7860, 7862, 7864, 7867, 7868, 7869, 7870, 7871, 7873, 7875, 7876, 7879, 7880, 7881,7882, 7883
+      ID == 7860 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7860 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7860 & DATE >= as.Date ("2025-05-28") & DATE <= as.Date("2025-07-30")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7860 & DATE >= as.Date("2025-08-16") & DATE <= as.Date("2025-09-01") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7862 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7862 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7862 & DATE >= as.Date ("2025-05-07") & DATE <= as.Date("2025-07-16")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7862 & DATE >= as.Date("2025-08-02") & DATE <= as.Date("2025-08-18") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7864 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7864 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7864 & DATE >= as.Date ("2025-05-07") & DATE <= as.Date("2025-07-16")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7864 & DATE >= as.Date("2025-08-03") & DATE <= as.Date("2025-08-18") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7867 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7867 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7867 & DATE >= as.Date ("2025-05-14") & DATE <= as.Date("2025-07-16")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7867 & DATE >= as.Date("2025-08-07") & DATE <= as.Date("2025-08-22") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7868 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7868 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7868 & DATE >= as.Date ("2025-05-28") & DATE <= as.Date("2025-07-30")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7868 & DATE >= as.Date("2025-08-16") & DATE <= as.Date("2025-09-01") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7869 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7869 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7869 & DATE >= as.Date ("2025-05-21") & DATE <= as.Date("2025-07-23")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7869 & DATE >= as.Date("2025-08-10") & DATE <= as.Date("2025-08-27") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7870 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7870 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7870 & DATE >= as.Date ("2025-05-21") & DATE <= as.Date("2025-07-23")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7870 & DATE >= as.Date("2025-08-10") & DATE <= as.Date("2025-08-25") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7871 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7871 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7871 & DATE >= as.Date ("2025-05-21") & DATE <= as.Date("2025-07-23")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7871 & DATE >= as.Date("2025-08-10") & DATE <= as.Date("2025-08-25") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7873 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7873 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-12") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7873 & DATE >= as.Date ("2025-05-14") & DATE <= as.Date("2025-07-16")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7873 & DATE >= as.Date("2025-08-07") & DATE <= as.Date("2025-08-22") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7875 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7875 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-12") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7875 & DATE >= as.Date ("2025-05-14") & DATE <= as.Date("2025-07-16")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7875 & DATE >= as.Date("2025-08-08") & DATE <= as.Date("2025-08-22") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7876 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7876 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-12") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7876 & DATE >= as.Date ("2025-05-14") & DATE <= as.Date("2025-07-16")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7876 & DATE >= as.Date("2025-08-08") & DATE <= as.Date("2025-08-22") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7879 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7879 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-12") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7879 & DATE >= as.Date ("2025-05-21") & DATE <= as.Date("2025-07-23")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7879 & DATE >= as.Date("2025-08-11") & DATE <= as.Date("2025-08-25") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7880 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7880 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7880 & DATE >= as.Date ("2025-05-28") & DATE <= as.Date("2025-07-30")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7880 & DATE >= as.Date("2025-08-16") & DATE <= as.Date("2025-09-01") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7881 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7881 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7881 & DATE >= as.Date ("2025-05-28") & DATE <= as.Date("2025-07-30")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7881 & DATE >= as.Date("2025-08-17") & DATE <= as.Date("2025-09-01") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7882 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7882 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7882 & DATE >= as.Date ("2025-05-28") & DATE <= as.Date("2025-07-30")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7882 & DATE >= as.Date("2025-08-17") & DATE <= as.Date("2025-09-01") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
+      ID == 7883 & DATE == as.Date("2024-9-11") ~ "baseline", #second day of HFD
+      ID == 7883 & DATE > as.Date("2024-9-11") & DATE <=as.Date ("2025-02-26") ~ "obesity development", #from baseline to one day before acclimation in ical sable cages
+      ID == 7883 & DATE >= as.Date ("2025-05-28") & DATE <= as.Date("2025-07-30")  ~ "BW maintenance", #one day after glucose measurement to one day before acclimation in ical sable cages
+      ID == 7883 & DATE >= as.Date("2025-08-17") & DATE <= as.Date("2025-09-01") ~ "BW regain/injections", #from day 1 injections to to day 1 before acclimation in ical sable
       
-      TRUE ~ NA_character_
-    )
-  )%>%
-  filter(ID %in% c(7861, 7863,7865,7866,7872,7874,7877,7878)) 
+      TRUE ~ NA_character_)
+  ) %>% 
+  filter(ID %in% c(7860,7862,7864,7867,7868,7869,7870,7871,7873,7875,7876,7879,7880,7881,7882,7883)) %>% 
+  filter(DIET_FORMULA=="D12450Ki")
 
 BW_data %>% 
-  group_by(STRAIN,SEX,DRUG) %>%
+  group_by(STRAIN,SEX,DRUG,DIET_FORMULA) %>%
   summarise(n_ID = n_distinct(ID)) #this we have 22 NZO and 24 C57 
 
 highlight_data <- BW_data %>%
