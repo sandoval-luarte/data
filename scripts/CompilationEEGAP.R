@@ -3552,11 +3552,10 @@ BW_data <- read_csv("../data/BW.csv") %>%
       
       TRUE ~ NA_character_)
   ) %>% 
-  filter(ID %in% c(7860,7862,7864,7867,7868,7869,7870,7871,7873,7875,7876,7879,7880,7881,7882,7883)) %>% 
-  filter(DIET_FORMULA=="D12450Ki")
+  filter(STRAIN=="NZO/HlLtJ")
 
 BW_data %>% 
-  group_by(STRAIN,SEX,DRUG,DIET_FORMULA) %>%
+  group_by(SEX,DRUG,DIET_FORMULA) %>%
   summarise(n_ID = n_distinct(ID)) #this we have 22 NZO and 24 C57 
 
 highlight_data <- BW_data %>%
@@ -3679,7 +3678,7 @@ BW_pct <- BW_selected %>%
   )
 
 BW_pct_summary <- BW_pct %>%
-  group_by(DRUG, STATUS,SEX) %>%
+  group_by(DRUG, STATUS) %>%
   summarise(
     n = n(),
     mean = mean(BW_pct, na.rm = TRUE),
@@ -3721,794 +3720,213 @@ plot_BW_pct <- ggplot(
     axis.text = element_text(family = "Arial", size = 11),
     axis.title = element_text(family = "Arial", size = 13),
     axis.text.x = element_text(angle = 30, hjust = 1)
-  )+
-  facet_wrap(~SEX)
+  )
 
 plot_BW_pct
 
-BW_ttest <- BW_pct %>%
-  group_by(STATUS,SEX) %>%
-  t_test(
-    BW_pct ~ DRUG,
-    var.equal = TRUE
-  ) %>%
-  adjust_pvalue(method = "BH") %>%
-  add_significance("p.adj")
+# body comp analysis-----
 
-BW_ttest
-
-BW_pct <- BW_pct %>%
+echoMRI_data_47_chronic<- read_csv("~/Documents/GitHub/data/data/echomri.csv") %>%
+  filter(COHORT > 1 & COHORT < 6) %>%
+  filter(!ID %in% c(3712, 3715)) %>% #died over the experiment
+  group_by(ID) %>%
+  arrange(Date) %>%
   mutate(
-    DRUG_analysis = case_when(
-      STATUS == "BW regain" ~ as.character(DRUG),
-      TRUE ~ "All animals"
+    GROUP = case_when(
+      ID %in% c(3706, 3707, 3709, 3711, 3713, 3717, 3716, 3719, 3718, 3726,
+                7860, 7862, 7864, 7867, 7868, 7869, 7870, 7871, 7873, 7875, 
+                7876, 7879, 7880, 7881,7882, 7883) ~ "ad lib",
+      ID %in% c(3708, 3714, 3720, 3721, 3710, 3722, 3723, 3724, 3725, 3727, 3728, 3729,
+                7861, 7863, 7865, 7866, 7872, 7874, 7877, 7878) ~ "restricted"
     ),
-    DRUG_analysis = factor(
-      DRUG_analysis,
-      levels = c("All animals", "vehicle", "RTIOXA_47")
-    )
-  )
-
-BW_pct_summary <- BW_pct %>%
-  group_by(STATUS, DRUG_analysis,SEX) %>%
-  summarise(
-    n = n(),
-    mean = mean(BW_pct, na.rm = TRUE),
-    SEM = sd(BW_pct, na.rm = TRUE) / sqrt(n),
-    .groups = "drop"
-  )
-
-#Statistical analysis: 
-#I would separate the analyses into two questions.
-#A. Before drug injections
-#For baseline, peak obesity, BW loss, and BW maintenance:
-# I did not compare vehicle versus RTIOXA_47.
-# All animals belong to one experimental population.
-# Because the same animals were measured across periods, use a repeated-measures approach, such as a linear mixed-effects model.
-
-BW_pre <- BW_pct %>%
-  filter(STATUS != "BW regain")
-
-model_pre <- lmer(
-  BW_pct ~ STATUS * SEX + (1 | ID),
-  data = BW_pre
-)
-
-anova(model_pre)
-
-#STATUS***, BW changes across periods
-
-#This means that percentage change in BW from baseline differs 
-#across the experimental periods.
-#Biologically, this is consistent with animals gaining weight 
-#during obesity development, losing weight during the restriction period, 
-#and potentially changing again during maintenance.
-
-#SEX *, Overall difference between sexes
-# There is a significant overall difference between males and females
-#in BW percentage change.
-#However, because the STATUS × SEX interaction is significant,
-#we need to be careful interpreting this main effect. 
-#The average difference between sexes depends on the experimental period.
-
-#STATUS:SEX**, BW trajectory differs by sex
-#It indicates that the trajectory of BW percentage change across
-#experimental periods differs between males and females.
-#For example, males and females might differ in:
-#The magnitude of BW gain during obesity development.
-#The magnitude of BW loss.
-#Their ability to maintain the reduced BW.
-
-#We need post hoc comparisons to identify exactly where these 
-# differences occur:
-
-#1. Compare males versus females within each STATUS:
-
-emm_sex <- emmeans(
-  model_pre,
-  ~ SEX | STATUS
-)
-
-pairs(emm_sex, adjust = "tukey")
-
-#Your contrast is F − M (female minus male). Therefore:
-#A negative estimate means females had a lower percentage BW change than males.
-#A positive estimate means females had a higher percentage BW change than males.
-
-#Baseline	No difference
-#Peak obesity:	Females had a significantly lower BW change
-#BW loss: Females had a significantly lower BW change
-#BW maintenance: Females had a significantly lower BW change
-
-#Our results suggest that sex differences in percentage BW change emerged after baseline.
-
-#2. Compare STATUS within males versus females:
-#This will tell us, for example, whether BW loss differs 
-#significantly from peak obesity in males, females, or both.
-
-emm_status <- emmeans(
-  model_pre,
-  ~ STATUS | SEX
-)
-
-pairs(emm_status, adjust = "tukey")
-
-BW_regain_ttest <- BW_pct %>%
-  filter(SEX=="M") %>% 
-  filter(STATUS == "BW regain") %>%
-  t_test(
-    BW_pct ~ DRUG,
-    var.equal = FALSE
-  )
-
-BW_regain_ttest
-
-BW_pct_summary <- BW_pct %>%
+    DRUG = case_when(
+      ID %in% c(3706, 3707, 3709, 3711, 3713, 3714, 3720, 3724, 3725, 3727, 3728,
+                7861, 7863, 7864, 7878, 7867, 7872, 7875, 7876, 7869, 7870, 7871,
+                7868, 7880, 7881, 7882, 7883) ~ "vehicle",
+      ID %in% c(3708, 3710, 3716, 3717, 3718, 3719, 3721, 3722, 3723, 3726, 3729,
+                7862, 7865, 7873, 7874, 7877, 7866, 7879, 7860) ~ "RTIOXA_47",
+      TRUE ~ NA_character_)) %>% 
   mutate(
-    GROUP_PLOT = case_when(
-      STATUS == "BW regain" ~ paste(SEX, DRUG, sep = "_"),
-      TRUE ~ as.character(SEX)
-    ),
-    DRUG_PLOT = ifelse(
-      STATUS == "BW regain",
-      as.character(DRUG),
-      "vehicle"
-    )
-  ) %>%
-  group_by(STATUS, GROUP_PLOT, SEX, DRUG_PLOT) %>%
-  summarise(
-    n = n(),
-    mean = mean(BW_pct, na.rm = TRUE),
-    SEM = sd(BW_pct, na.rm = TRUE) / sqrt(n),
-    .groups = "drop"
-  ) %>%
-  rename(DRUG = DRUG_PLOT)
+    fat_bw = Fat/Weight,
+    lean_bw = Lean/Weight)
+    
+  echoMRI_data_47_chronic %>%
+  group_by(STRAIN,DIET_FORMULA,SEX) %>%
+  summarise(n_ID = n_distinct(ID)) #this is good, we collapsed SEX in C57BL6J
 
-ggplot() +
+#plot fat changes over time----
+
+echoMRI_data_47_chronic <- echoMRI_data_47_chronic %>%
+  group_by(ID) %>%
+  arrange(Date, .by_group = TRUE) %>%
+  mutate(n_measurement = row_number()) %>%
+  ungroup()
+
+# Plot fat/body weight over time, collapsed by DRUG
+
+plot <- ggplot(
+  echoMRI_data_47_chronic,
+  aes(
+    x = n_measurement,
+    y = fat_bw,
+    group = ID
+  )
+) +
   
-  # Individual animal trajectories
+  # Individual animals (both treatments pooled)
   geom_line(
-    data = BW_pct,
-    aes(
-      x = STATUS,
-      y = BW_pct,
-      group = ID,
-      color = SEX
-    ),
-    alpha = 0.25,
-    linewidth = 0.6
-  ) +
-  
-  # Individual observations
-  geom_point(
-    data = BW_pct,
-    aes(
-      x = STATUS,
-      y = BW_pct,
-      color = SEX,
-      shape = DRUG
-    ),
-    size = 2.8,
-    alpha = 0.1
-  ) +
-  
-  # Mean ± SEM
-  geom_errorbar(
-    data = BW_pct_summary,
-    aes(
-      x = STATUS,
-      ymin = mean - SEM,
-      ymax = mean + SEM,
-      color = SEX,
-      group = GROUP_PLOT
-    ),
-    width = 0.15,
-    linewidth = 0.8,
-    position = position_dodge(width = 0.5)
+    color = "gray75",
+    alpha = 0.4
   ) +
   
   geom_point(
-    data = BW_pct_summary,
-    aes(
-      x = STATUS,
-      y = mean,
-      color = SEX,
-      shape = DRUG,
-      group = GROUP_PLOT
-    ),
-    size = 4,
-    position = position_dodge(width = 0.5)
+    color = "gray60",
+    alpha = 0.4,
+    size = 1.5
   ) +
   
-  # Division between maintenance and injection phase
-  geom_vline(
-    xintercept = 4.5,
-    linetype = "dashed",
-    color = "black",
-    linewidth = 0.7
+  # Mean trajectory by SEX, pooling DRUG
+  stat_summary(
+    aes(
+      color = SEX,
+      group = SEX
+    ),
+    fun = mean,
+    geom = "line",
+    linewidth = 1.2
+  ) +
+  
+  # Mean points
+  stat_summary(
+    aes(
+      color = SEX,
+      group = SEX
+    ),
+    fun = mean,
+    geom = "point",
+    size = 3
+  ) +
+  
+  # SEM
+  stat_summary(
+    aes(
+      color = SEX,
+      group = SEX
+    ),
+    fun.data = mean_se,
+    geom = "errorbar",
+    width = 0.15
   ) +
   
   scale_color_manual(
     values = c(
       "F" = "#E67E22",
       "M" = "gray40"
-    ),
-    labels = c(
-      "F" = "Females",
-      "M" = "Males"
     )
   ) +
   
-  scale_shape_manual(
-    values = c(
-      "vehicle" = 16,
-      "RTIOXA_47" = 17
-    ),
-    labels = c(
-      "vehicle" = "Vehicle",
-      "RTIOXA_47" = "RTIOXA-47"
-    )
-  ) +
-  
-  scale_x_discrete(
-    limits = c(
-      "baseline",
-      "peak obesity",
-      "BW loss",
-      "BW maintenance",
-      "BW regain"
-    ),
-    labels = c(
-      "Baseline",
-      "Peak obesity",
-      "BW loss",
-      "BW maintenance",
-      "BW regain /\ninjections"
-    )
-  ) +
-  
-  labs(
-    x = "Experimental phase",
-    y = "Body weight change from baseline (%)",
-    color = "Sex",
-    shape = "Treatment",
-    title = "Body weight change across experimental phases"
+  scale_x_continuous(
+    breaks = sort(unique(echoMRI_data_47_chronic$n_measurement))
   ) +
   
   theme_classic() +
-  theme(
-    text = element_text(family = "Arial", size = 12),
-    axis.text.x = element_text(
-      angle = 25,
-      hjust = 1,
-      color = "black"
-    ),
-    axis.text.y = element_text(color = "black"),
-    legend.position = "top"
-  )+
-  facet_wrap(~SEX)
-
-# Prepare data for individual slope analysis ----
-
-slope_data <- BW_data %>%
-  filter(
-    STATUS %in% c(
-      "baseline",
-      "obesity development",
-      "BW loss",
-      "BW regain/injections"
-    )
-  ) %>%
-  mutate(
-    PHASE = case_when(
-      STATUS %in% c("baseline", "obesity development") ~
-        "Obesity development",
-      STATUS == "BW loss" ~ "BW loss",
-      STATUS == "BW regain/injections" ~
-        "BW regain/injections"
-    )
-  ) %>%
-  group_by(ID, PHASE) %>%
-  arrange(DATE, .by_group = TRUE) %>%
-  mutate(
-    TIME_days = as.numeric(DATE - first(DATE))
-  ) %>%
-  ungroup() %>%
-  mutate(
-    PHASE = factor(
-      PHASE,
-      levels = c(
-        "Obesity development",
-        "BW loss",
-        "BW regain/injections"
-      )
-    ),
-    DRUG = factor(
-      DRUG,
-      levels = c("vehicle", "RTIOXA_47")
-    )
-  )
-
-slope_data %>%
-  group_by(ID, DRUG, SEX, PHASE) %>%
-  summarise(
-    first_date = min(DATE),
-    last_date = max(DATE),
-    n_measurements = n(),
-    duration_days = as.numeric(max(DATE) - min(DATE)),
-    .groups = "drop"
-  ) %>% 
-  print(n = Inf)
-
-# Calculate individual BW slopes ----
-
-animal_slopes <- slope_data %>%
-  group_by(ID, DRUG, SEX, PHASE) %>%
-  group_modify(~ {
-    
-    model <- lm(
-      BW ~ TIME_days,
-      data = .x
-    )
-    
-    tibble(
-      SLOPE_g_day = coef(model)[["TIME_days"]],
-      INTERCEPT = coef(model)[["(Intercept)"]],
-      R2 = summary(model)$r.squared,
-      n_measurements = nrow(.x)
-    )
-    
-  }) %>%
-  ungroup()
-
-
-# 1. Obesity development: effect of SEX
-
-model_obesity <- lm(
-  SLOPE_g_day ~ SEX,
-  data = animal_slopes %>%
-    filter(PHASE == "Obesity development")
-)
-
-anova(model_obesity)
-
-emmeans(model_obesity, pairwise ~ SEX)
-
-#Males exhibited a substantially faster rate of body weight gain than females
-#during obesity development. This difference was statistically significant, 
-#suggesting that sex influenced the progression of obesity in this cohort.
-
-#BW loss: effect of SEX
-
-model_loss <- lm(
-  SLOPE_g_day ~ SEX,
-  data = animal_slopes %>%
-    filter(PHASE == "BW loss")
-)
-
-anova(model_loss)
-
-emmeans(model_loss, pairwise ~ SEX)
-
-#Males exhibited a substantially faster rate of BW loss than females during
-#the BW loss phase. This indicates that sex strongly influenced the weight-loss 
-#trajectory in this cohort.
-
-#Interestingly, this is consistent with the obesity-development phase, in which
-#males also gained weight faster than females. However, during BW loss, 
-#the difference between sexes was particularly pronounced.
-
-
-#3. test whether RTIOXA-47 had different effects in males versus females.
-
-model_regain_sex <- lm(
-  SLOPE_g_day ~ DRUG * SEX,
-  data = animal_slopes %>%
-    filter(PHASE == "BW regain/injections")
-)
-
-anova(model_regain_sex)
-
-emmeans(model_regain_sex, pairwise ~ DRUG | SEX)
-
-#During the BW regain/injection phase, the rate of body weight gain did 
-#not differ significantly between RTIOXA-47- and vehicle-treated animals 
-#(0.270 ± 0.0701 vs. 0.241 ± 0.0701 g/day, respectively; p = 0.7863). 
-#This comparison was adjusted for SEX, indicating no detectable treatment 
-#effect after accounting for sex-related differences in BW regain.
-
-emmeans(model_regain, pairwise ~ SEX) 
-#This analysis tells us whether males and females differed in their
-#rate of body weight regain, averaging across the two treatment groups 
-#(vehicle and RTIOXA-47).
-
-#This means males regained approximately 0.244 g/day faster than females, after accounting for DRUG.
-#The difference did not reach statistical significance (p = 0.0575), 
-#although it approached the conventional threshold of 0.05.
-
-regain_plot_data <- animal_slopes %>%
-  filter(PHASE == "BW regain/injections") %>%
-  mutate(
-    DRUG = factor(DRUG, levels = c("vehicle", "RTIOXA_47")),
-    SEX = factor(SEX, levels = c("F", "M"))
-  )
-
-ggplot(regain_plot_data,
-       aes(x = DRUG, y = SLOPE_g_day, color = DRUG)) +
-  geom_jitter(width = 0.06, size = 3, alpha = 0.85) +
-  stat_summary(
-    fun = mean,
-    geom = "point",
-    shape = 18,
-    size = 4,
-    color = "black"
-  ) +
-  stat_summary(
-    fun.data = mean_se,
-    geom = "errorbar",
-    width = 0.12,
-    linewidth = 0.8,
-    color = "black"
-  ) +
-  facet_wrap(~ SEX, labeller = as_labeller(c(
-    "F" = "Females",
-    "M" = "Males"
-  ))) +
-  scale_color_manual(
-    values = c(
-      "vehicle" = "gray60",
-      "RTIOXA_47" = "#E67E22"
-    ),
-    labels = c(
-      "vehicle" = "Vehicle",
-      "RTIOXA_47" = "RTIOXA-47"
-    )
-  ) +
-  labs(
-    x = "",
-    y = "BW regain rate (g/day)",
-    color = "Treatment"
-  ) +
-  theme_classic(base_size = 14) +
-  theme(
-    text = element_text(family = "Arial"),
-    legend.position = "top",
-    axis.text = element_text(color = "black"),
-    axis.title = element_text(color = "black"),
-    strip.background = element_blank(),
-    strip.text = element_text(face = "bold")
-  )
-
-
-#collapsing by sex----
-
-# BW regain/injections: overall effect of DRUG
-
-model_regain_drug <- lm(
-  SLOPE_g_day ~ DRUG,
-  data = animal_slopes %>%
-    filter(PHASE == "BW regain/injections")
-)
-
-anova(model_regain_drug)
-
-emmeans(model_regain_drug, pairwise ~ DRUG)
-
-regain_plot_data <- animal_slopes %>%
-  filter(PHASE == "BW regain/injections") %>%
-  mutate(
-    DRUG = factor(
-      DRUG,
-      levels = c("vehicle", "RTIOXA_47")
-    )
-  )
-
-ggplot(regain_plot_data,
-       aes(x = DRUG, y = SLOPE_g_day, color = DRUG)) +
-  
-  geom_jitter(
-    width = 0.06,
-    size = 3,
-    alpha = 0.85
-  ) +
-  
-  stat_summary(
-    fun = mean,
-    geom = "point",
-    shape = 18,
-    size = 4,
-    color = "black"
-  ) +
-  
-  stat_summary(
-    fun.data = mean_se,
-    geom = "errorbar",
-    width = 0.12,
-    linewidth = 0.8,
-    color = "black"
-  ) +
-  
-  scale_color_manual(
-    values = c(
-      "vehicle" = "gray60",
-      "RTIOXA_47" = "#E67E22"
-    ),
-    labels = c(
-      "vehicle" = "Vehicle",
-      "RTIOXA_47" = "RTIOXA-47"
-    )
-  ) +
   
   labs(
-    x = "",
-    y = "BW regain rate (g/day)",
-    color = "Treatment"
+    x = "Measurement number",
+    y = "Fat mass / body weight",
+    color = "Sex"
   ) +
   
-  theme_classic(base_size = 14) +
-  
-  theme(
-    text = element_text(family = "Arial"),
-    legend.position = "none",
-    axis.text = element_text(color = "black"),
-    axis.title = element_text(color = "black")
+  facet_grid(
+    DIET_FORMULA ~ STRAIN*GROUP
   )
 
+plot
+ 
+#2025-02-24 RESTRICTED DAY ONE FOR NZO FEMALES = 4 OR 5 N MEASUREMENT = TIME OF OD EXPOSURE 9 WEEKS
+#2025-03-12 RESTRICTED DAY ONE FOR C57 MICE
 
-#BW regained relative to BW at the end of maintenance----
-#How much weight was gained during the injection period
-#relative to the maintained reduced BW? we used the three last
-#measurement of BW maintenance and the three last measurements of
-#the BW regain
+# Plot lean/body weight over time, collapsed by DRUG----
 
-# Mean of the last 3 measurements during maintenance
-maintenance_mean <- BW_data %>%
-  filter(STATUS == "BW maintenance") %>%
-  group_by(ID, DRUG, SEX) %>%
-  arrange(DATE, .by_group = TRUE) %>%
-  slice_tail(n = 3) %>%
-  summarise(
-    BW_maintenance_mean = mean(BW, na.rm = TRUE),
-    .groups = "drop"
+plot <- ggplot(
+  echoMRI_data_47_chronic,
+  aes(
+    x = n_measurement,
+    y = lean_bw,
+    group = ID
   )
-
-# Mean of the last 3 measurements during injections
-injection_mean <- BW_data %>%
-  filter(STATUS == "BW regain/injections") %>%
-  group_by(ID, DRUG, SEX) %>%
-  arrange(DATE, .by_group = TRUE) %>%
-  slice_tail(n = 3) %>%
-  summarise(
-    BW_injection_mean = mean(BW, na.rm = TRUE),
-    .groups = "drop"
-  )
-
-# Calculate BW change
-BW_regain_3mean <- maintenance_mean %>%
-  inner_join(injection_mean, by = c("ID", "DRUG", "SEX")) %>%
-  mutate(
-    BW_change_g = BW_injection_mean - BW_maintenance_mean
-  )
-
-BW_regain_3mean
-
-model_BW_regain <- lm(
-  BW_change_g ~ DRUG + SEX,
-  data = BW_regain_3mean
-)
-
-anova(model_BW_regain)
-
-emmeans(model_BW_regain, pairwise ~ DRUG)
-
-#how much of the body weight that animals lost after reaching peak obesity
-#was recovered during the RTIOXA-47 or vehicle injection period ----
-
-peak_summary <- BW_data %>%
-filter(STATUS == "obesity development") %>%
-  group_by(ID, DRUG, SEX) %>%
-  arrange(DATE, .by_group = TRUE) %>%
-  summarise(
-    BW_peak_obesity = mean(tail(BW, 3), na.rm = TRUE),
-    .groups = "drop"
-  )
-
-loss_summary <- BW_data %>%
-  filter(STATUS == "BW loss") %>%
-  group_by(ID, DRUG, SEX) %>%
-  arrange(DATE, .by_group = TRUE) %>%
-  summarise(
-    BW_end_loss = mean(tail(BW, 3), na.rm = TRUE),
-    .groups = "drop"
-  )
-
-BW_lost_summary <- peak_summary %>%
-  inner_join(
-    loss_summary,
-    by = c("ID", "DRUG", "SEX")
-  ) %>%
-  mutate(
-    BW_lost_g = BW_peak_obesity - BW_end_loss
-  )
-
-BW_lost_summary
-
-maintenance_summary <- BW_data %>%
-  filter(STATUS == "BW maintenance") %>%
-  group_by(ID, DRUG, SEX) %>%
-  arrange(DATE, .by_group = TRUE) %>%
-  summarise(
-    BW_maintenance = mean(tail(BW, 3), na.rm = TRUE),
-    .groups = "drop"
-  )
-
-injection_summary <- BW_data %>%
-  filter(STATUS == "BW regain/injections") %>%
-  group_by(ID, DRUG, SEX) %>%
-  arrange(DATE, .by_group = TRUE) %>%
-  summarise(
-    BW_end_injections = mean(tail(BW, 3), na.rm = TRUE),
-    .groups = "drop"
-  )
-
-BW_regain_percentage <- BW_lost_summary %>%
-  inner_join(maintenance_summary,
-             by = c("ID", "DRUG", "SEX")) %>%
-  inner_join(injection_summary,
-             by = c("ID", "DRUG", "SEX")) %>%
-  mutate(
-    BW_regained_g = BW_end_injections - BW_maintenance,
-    PCT_BW_REGAINED = (BW_regained_g / BW_lost_g) * 100
-  )
-
-BW_regain_percentage %>%
-  select(
-    ID, DRUG, SEX,
-    BW_peak_obesity,
-    BW_end_loss,
-    BW_lost_g,
-    BW_maintenance,
-    BW_end_injections,
-    BW_regained_g,
-    PCT_BW_REGAINED
-  ) %>%
-  arrange(DRUG, SEX)
-
-
-ggplot(
-  BW_regain_percentage,
-  aes(x = DRUG, y = PCT_BW_REGAINED, color = DRUG)
 ) +
-  geom_jitter(width = 0.06, size = 3, alpha = 0.9) +
+  
+  # Individual animals (both treatments pooled)
+  geom_line(
+    color = "gray75",
+    alpha = 0.4
+  ) +
+  
+  geom_point(
+    color = "gray60",
+    alpha = 0.4,
+    size = 1.5
+  ) +
+  
+  # Mean trajectory by SEX, pooling DRUG
   stat_summary(
+    aes(
+      color = SEX,
+      group = SEX
+    ),
+    fun = mean,
+    geom = "line",
+    linewidth = 1.2
+  ) +
+  
+  # Mean points
+  stat_summary(
+    aes(
+      color = SEX,
+      group = SEX
+    ),
     fun = mean,
     geom = "point",
-    shape = 18,
-    size = 4,
-    color = "black"
+    size = 3
   ) +
+  
+  # SEM
   stat_summary(
+    aes(
+      color = SEX,
+      group = SEX
+    ),
     fun.data = mean_se,
     geom = "errorbar",
-    width = 0.12,
-    color = "black",
-    linewidth = 0.8
+    width = 0.15
   ) +
- # facet_wrap(~ SEX, labeller = as_labeller(c(
- #   F = "Females",
-  #  M = "Males"
- # ))) +
+  
   scale_color_manual(
     values = c(
-      "vehicle" = "gray60",
-      "RTIOXA_47" = "#E67E22"
-    ),
-    labels = c(
-      "vehicle" = "Vehicle",
-      "RTIOXA_47" = "RTIOXA-47"
+      "F" = "#E67E22",
+      "M" = "gray40"
     )
   ) +
-  geom_hline(yintercept = 100, linetype = "dashed",
-             color = "gray40") +
-  labs(
-    x = "",
-    y = "Previously lost BW regained (%)",
-    color = "Treatment"
+  
+  scale_x_continuous(
+    breaks = sort(unique(echoMRI_data_47_chronic$n_measurement))
   ) +
-  theme_classic(base_size = 14) +
-  theme(
-    text = element_text(family = "Arial"),
-    legend.position = "top",
-    axis.text = element_text(color = "black"),
-    axis.title = element_text(color = "black"),
-    strip.background = element_blank(),
-    strip.text = element_text(face = "bold")
+  
+  theme_classic() +
+  
+  labs(
+    x = "Measurement number",
+    y = "Lean mass / body weight",
+    color = "Sex"
+  ) +
+  
+  facet_grid(
+    DIET_FORMULA ~ STRAIN*GROUP
   )
 
+plot
 
-model_regain_percentage <- lm(
-  PCT_BW_REGAINED ~ DRUG + SEX,
-  data = BW_regain_percentage
-)
+#2025-02-24 RESTRICTED DAY ONE FOR NZO FEMALES = 4 OR 5 N MEASUREMENT = TIME OF OD EXPOSURE 9 WEEKS
+#2025-03-12 RESTRICTED DAY ONE FOR C57 MICE
 
-anova(model_regain_percentage)
-
-emmeans(model_regain_percentage, pairwise ~ DRUG)
-
-emmeans(model_regain_percentage, pairwise ~ SEX)
-
-# During the BW regain/injection phase, RTIOXA-47-treated animals exhibited 
-#a numerically lower percentage of previously lost BW regained compared with
-#vehicle-treated animals (67.9 ± 17.8% vs. 103.0 ± 17.8%, respectively). 
-#However, this difference did not reach statistical significance (p = 0.2222). 
-#No significant overall effect of sex was observed (p = 0.8651).
-
-#the last idea means 
-#It means that, when combining the two treatment groups (RTIOXA-47 and vehicle)
-#we did not find evidence that males and females differed in the percentage of 
-#previously lost body weight they regained.
-
-ggplot(
-  BW_regain_percentage,
-  aes(x = DRUG, y = PCT_BW_REGAINED, color = DRUG)
-) +
-  geom_jitter(width = 0.06, size = 3, alpha = 0.9) +
-  stat_summary(
-    fun = mean,
-    geom = "point",
-    shape = 18,
-    size = 4,
-    color = "black"
-  ) +
-  stat_summary(
-    fun.data = mean_se,
-    geom = "errorbar",
-    width = 0.12,
-    color = "black",
-    linewidth = 0.8
-  ) +
-  facet_wrap(~ SEX, labeller = as_labeller(c(
-    F = "Females",
-    M = "Males"
-  ))) +
-  scale_color_manual(
-    values = c(
-      "vehicle" = "gray60",
-      "RTIOXA_47" = "#E67E22"
-    ),
-    labels = c(
-      "vehicle" = "Vehicle",
-      "RTIOXA_47" = "RTIOXA-47"
-    )
-  ) +
-  geom_hline(
-    yintercept = 100,
-    linetype = "dashed",
-    color = "gray40"
-  ) +
-  labs(
-    x = "",
-    y = "Previously lost BW regained (%)",
-    color = "Treatment"
-  ) +
-  theme_classic(base_size = 14) +
-  theme(
-    text = element_text(family = "Arial"),
-    legend.position = "top",
-    axis.text = element_text(color = "black"),
-    axis.title = element_text(color = "black"),
-    strip.background = element_blank(),
-    strip.text = element_text(face = "bold")
-  )
-
-model_regain_percentage_sex <- lm(
-  PCT_BW_REGAINED ~ DRUG * SEX,
-  data = BW_regain_percentage
-)
-
-anova(model_regain_percentage_sex)
-
-emmeans(
-  model_regain_percentage_sex,
-  pairwise ~ DRUG | SEX
-)
